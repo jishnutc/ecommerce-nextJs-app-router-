@@ -97,10 +97,10 @@ export default function RootLayout({
                  Products
               </Link>
               <Link href="/about" style={{ color: "white", textDecoration: "none" }}>
-                About
+                About us
               </Link>
                 <Link href="/contact" style={{ color: "white", textDecoration: "none" }}>
-                Contact
+                Contact us
               </Link>
               <Link href="/cart" style={{ color: "white", textDecoration: "none" }}>
                 Cart
