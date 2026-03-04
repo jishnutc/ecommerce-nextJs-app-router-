@@ -1,18 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect, ReactNode, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [search, setSearch] = useState("");
+interface RootLayoutProps {
+  children: ReactNode;
+}
+
+export default function RootLayout({ children }: RootLayoutProps) {
+  const [search, setSearch] = useState<string>("");
+  const [cartCount, setCartCount] = useState<number>(0);
   const router = useRouter();
 
-  const handleSearch = (e: React.FormEvent) => {
+  useEffect(() => {
+    const updateCartCount = () => {
+      const cart = JSON.parse(
+        localStorage.getItem("cart") || "[]"
+      );
+
+      // ✅ Count number of products in cart
+      setCartCount(cart.length);
+    };
+
+    updateCartCount();
+
+    // Listen when cart updates
+    window.addEventListener("cartUpdated", updateCartCount);
+    window.addEventListener("storage", updateCartCount);
+
+    return () => {
+      window.removeEventListener("cartUpdated", updateCartCount);
+      window.removeEventListener("storage", updateCartCount);
+    };
+  }, []);
+
+  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (search.trim()) {
       router.push(`/products?search=${search}`);
@@ -23,8 +46,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body style={{ margin: 0, fontFamily: "Arial, sans-serif" }}>
-        
-        {/* ================= HEADER ================= */}
+        {/* HEADER */}
         <header
           style={{
             backgroundColor: "#2874f0",
@@ -39,7 +61,7 @@ export default function RootLayout({
               justifyContent: "space-between",
             }}
           >
-            {/* Logo (Left) */}
+            {/* Logo */}
             <Link
               href="/"
               style={{
@@ -52,13 +74,10 @@ export default function RootLayout({
               MyStore
             </Link>
 
-            {/* Search Bar (Center) */}
+            {/* Search */}
             <form
               onSubmit={handleSearch}
-              style={{
-                display: "flex",
-                width: "40%",
-              }}
+              style={{ display: "flex", width: "40%" }}
             >
               <input
                 type="text"
@@ -88,97 +107,71 @@ export default function RootLayout({
               </button>
             </form>
 
-            {/* Navigation (Right) */}
-            <nav style={{ display: "flex", gap: "20px" }}>
-              <Link href="/" style={{ color: "white", textDecoration: "none" }}>
+            {/* Navigation */}
+            <nav style={{ display: "flex", gap: "20px", alignItems: "center" }}>
+              <Link href="/" style={{ color: "white" }}>
                 Home
               </Link>
-              <Link href="/products" style={{ color: "white", textDecoration: "none" }}>
-                 Products
+
+              <Link href="/products" style={{ color: "white" }}>
+                Products
               </Link>
-              <Link href="/about" style={{ color: "white", textDecoration: "none" }}>
-                About us
+
+              <Link href="/about" style={{ color: "white" }}>
+                About
               </Link>
-                <Link href="/contact" style={{ color: "white", textDecoration: "none" }}>
-                Contact us
+
+              <Link href="/contact" style={{ color: "white" }}>
+                Contact
               </Link>
-              <Link href="/cart" style={{ color: "white", textDecoration: "none" }}>
-                Cart
+
+              {/* 🛒 Cart with Badge */}
+              <Link
+                href="/cart"
+                style={{
+                  color: "white",
+                  position: "relative",
+                  textDecoration: "none",
+                }}
+              >
+                🛒 Cart
+
+                {cartCount > 0 && (
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "-8px",
+                      right: "-15px",
+                      backgroundColor: "red",
+                      color: "white",
+                      borderRadius: "50%",
+                      padding: "3px 7px",
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    {cartCount}
+                  </span>
+                )}
               </Link>
-            
             </nav>
           </div>
         </header>
 
-        {/* ================= MAIN ================= */}
         <main style={{ minHeight: "80vh", padding: "20px" }}>
           {children}
         </main>
 
-        {/* ================= FOOTER ================= */}
         <footer
           style={{
             backgroundColor: "#172337",
             color: "white",
-            padding: "40px 30px",
+            padding: "30px",
+            textAlign: "center",
           }}
         >
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
-              gap: "30px",
-            }}
-          >
-            {/* Column 1 */}
-            <div>
-              <h4>About Us</h4>
-              <p style={{ fontSize: "14px", color: "#ccc" }}>
-                MyStore is your trusted online shopping destination.
-                We provide quality products at the best prices.
-              </p>
-            </div>
-
-            {/* Column 2 */}
-            <div>
-              <h4>Quick Links</h4>
-              <p><Link href="/" style={{ color: "#ccc", textDecoration: "none" }}>Home</Link></p>
-              <p><Link href="/products" style={{ color: "#ccc", textDecoration: "none" }}>Products</Link></p>
-              <p><Link href="/about" style={{ color: "#ccc", textDecoration: "none" }}>About</Link></p>
-              <p><Link href="/contact" style={{ color: "#ccc", textDecoration: "none" }}>Contact</Link></p>
-            </div>
-
-            {/* Column 3 */}
-            <div>
-              <h4>Customer Service</h4>
-              <p style={{ color: "#ccc", fontSize: "14px" }}>Help Center</p>
-              <p style={{ color: "#ccc", fontSize: "14px" }}>Returns</p>
-              <p style={{ color: "#ccc", fontSize: "14px" }}>Shipping Info</p>
-              <p style={{ color: "#ccc", fontSize: "14px" }}>FAQs</p>
-            </div>
-
-            {/* Column 4 */}
-            <div>
-              <h4>Contact Info</h4>
-              <p style={{ color: "#ccc", fontSize: "14px" }}>
-                📍 Calicut, Kerala, India
-              </p>
-              <p style={{ color: "#ccc", fontSize: "14px" }}>
-                📧 support@mystore.com
-              </p>
-              <p style={{ color: "#ccc", fontSize: "14px" }}>
-                📞 +91 98765 43210
-              </p>
-            </div>
-          </div>
-
-          <hr style={{ margin: "30px 0", borderColor: "#333" }} />
-
-          <p style={{ textAlign: "center", color: "#aaa", fontSize: "14px" }}>
-            © {new Date().getFullYear()} MyStore. All Rights Reserved.
-          </p>
+          © {new Date().getFullYear()} MyStore
         </footer>
-
       </body>
     </html>
   );
